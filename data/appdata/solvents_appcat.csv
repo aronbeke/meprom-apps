@@ -1,0 +1,11 @@
+solvent,boiling_point,heat_of_evaporation,density,viscosity,molar_mass,extractor,solvent_smiles
+Acetone,329,29100,784,3.50E-04,0.0581,Heptane,CC(C)=O
+Acetonitrile,355,29800,786,3.50E-04,0.0411,Heptane,N#CC
+Methanol,338,35200,792,5.40E-04,0.032,Heptane,CO
+Ethanol,352,38600,789,1.00E-03,0.0461,Heptane,CCO
+Dimethyl formamide,426,40000,944,9.20E-04,0.0731,Heptane,O=CN(C)C
+Ethyl acetate,350,31900,902,4.20E-04,0.0881,Water,CC(OCC)=O
+Methyl tetrahydrofuran,353,34000,854,6.00E-04,0.08613,Water,CC1CCCO1
+Toluene,384,33200,867,5.50E-04,0.0921,Water,CC1=CC=CC=C1
+Heptane,372,31800,684,3.90E-04,0.1002,Water,CCCCCCC
+Water,373,40700,1000,1.00E-03,0.01802,Heptane,O

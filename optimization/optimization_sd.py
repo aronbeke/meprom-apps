@@ -20,6 +20,12 @@ def initialize_model(pm):
 
     pm['L'] = np.array(pm['Li_list'])
     pm['D'] = np.array(pm['Di_list'])
+    # solution-diffusion variant: 'simplified' (default, J = L(Cm-Cp)) or 'classical' (needs nu_list, m3/mol)
+    pm.setdefault('sd_variant', 'simplified')
+    if pm['sd_variant'] == 'classical':
+        pm['nu'] = np.array(pm['nu_list'])
+    elif pm['sd_variant'] != 'simplified':
+        raise ValueError('Unknown sd_variant: choose "simplified" or "classical".')
     # Sets
     pm['stages'] = range(pm['nst'])
     pm['elems'] = range(pm['ne']) # elements
@@ -80,8 +86,16 @@ def sd_node_rule(b,pm):
     def permeate_boundary_rule(b,s):
         return b.J[s] == b.Jv * b.Cp[s]
 
-    def solute_flux_rule(b, s):
-        return b.J[s] == pm['L'][s] * (b.Cm[s] - b.Cp[s])
+    if pm.get('sd_variant', 'simplified') == 'classical':
+        # Classical solution-diffusion (as in model.energetics.csd_ternary):
+        # J = L * (Cm - Cp * exp(-nu * dp_net / (R*T))), dp_net in bar -> *1e5 Pa
+        def solute_flux_rule(b, s):
+            dp_net = b.dp - 1e-5*8.314*pm['T']*(sum(b.Cm[i] for i in pm['solutes']) - sum(b.Cp[j] for j in pm['solutes']))
+            return b.J[s] == pm['L'][s] * (b.Cm[s] - b.Cp[s] * exp(-(pm['nu'][s] * 1e5 * dp_net) / (8.314 * pm['T'])))
+    else:
+        # Simplified solution-diffusion (default)
+        def solute_flux_rule(b, s):
+            return b.J[s] == pm['L'][s] * (b.Cm[s] - b.Cp[s])
 
     def solvent_flux_rule(b):
         return b.Jv == b.P * (b.dp - 1e-5*8.314*pm['T']*(sum(b.Cm[i] for i in pm['solutes']) - sum(b.Cp[j] for j in pm['solutes'])))

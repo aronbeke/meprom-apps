@@ -1,0 +1,16 @@
+# Cradle-to-gate GWP100 of solvent production [kg CO2eq/kg] and indicative bulk price [USD/kg].
+# status: V = read in the primary source; S = seen in a search excerpt only (verify against the full text);
+#         P = placeholder, no verified value found (replace, e.g. with ecoinvent 3.x cut-off, IPCC 2021 GWP100).
+# biogenic = 1: carbon of biogenic origin -> no fossil CO2 from incineration (end of life counted as 0).
+# Sources: model/sustainability_tea_methodology.md
+solvent,gwp_production,gwp_status,gwp_source,biogenic,price_usd_kg,price_range,price_source
+Acetone,1.91,V,"ESIG/OSPA eco-profile n-butanol, butyl glycol ethers, acetone (2021), EF3.0, cumene route",0,0.9,0.78-1.11,IMARC Q2 2025
+Acetonitrile,2.96,S,"Amelio et al., Green Chem. 16 (2014) 3045 (Ecosolvent; range 2.27-3.70)",0,2.0,1.3-3.4,ChemAnalyst 2025
+Methanol,0.764,S,"Amelio et al., Green Chem. 16 (2014) 3045",0,0.5,0.32-0.71,IMARC 2025
+Ethanol,0.76,S,"bio-ethanol (sugarcane) value from search excerpt, source paper unidentified",1,0.73,0.69-0.76,IMARC Q3 2025
+Dimethyl formamide,2.5,P,"placeholder - no verified value found",0,1.1,0.5-1.8,ChemAnalyst Q4 2025 / Expert Market Research
+Ethyl acetate,1.6,S,"review, RSC Sustainability 2024, doi:10.1039/D4SU00535J (petrochemical route)",0,1.3,1.1-1.6,ChemAnalyst 2025 / IMARC Q3 2024
+Methyl tetrahydrofuran,0.191,V,"Slater et al., J. Environ. Sci. Health A 51 (2016) 487 (corncob furfural route; total emissions)",1,4.0,1.4-6.5,Guidechem 2026 (rough)
+Toluene,1.32,S,"search excerpt (ecoinvent-based value, attribution unverified)",0,1.0,0.95-1.10,IMARC Q3 2024
+Heptane,0.901,S,"Amelio et al., Green Chem. 16 (2014) 3045 (range 0.73-1.09)",0,1.9,1.35-2.3,IMARC Q3 2025 / ChemAnalyst Q4 2025
+Water,0.001,P,"placeholder - order of magnitude of deionised water",0,0.001,,placeholder

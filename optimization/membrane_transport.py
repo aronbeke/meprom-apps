@@ -29,7 +29,10 @@ def osmotic_coefficient_perm_tds(c,OP1,OP0):
 ## --- MODELS --- ##
 
 def sd_spiral_wound_id(p,args):
-    F0,c0,A,l,T,n,P,dp,k_mass_list = args
+    # optional trailing args: nu_list (m3/mol), sd_variant ('simplified' default or 'classical')
+    F0,c0,A,l,T,n,P,dp,k_mass_list = args[:9]
+    nu_list = args[9] if len(args) > 9 else None
+    sd_variant = args[10] if len(args) > 10 else 'simplified'
     '''
     Uses concentration and electric potential as variables across the membrane
     k: number of collocations
@@ -58,7 +61,12 @@ def sd_spiral_wound_id(p,args):
     c0_vector = np.array(c0)
 
     # n equations:
-    eq_ion_flux = l_vector * (cm - cp) - j
+    if sd_variant == 'classical':
+        # classical solution-diffusion (as in model.energetics.csd_ternary), dp in Pa, nu in m3/mol
+        dp_net = dp - R*T*(np.sum(cm)-np.sum(cp))
+        eq_ion_flux = l_vector * (cm - cp*np.exp(-(np.array(nu_list)*dp_net)/(R*T))) - j
+    else:
+        eq_ion_flux = l_vector * (cm - cp) - j
     # n equations:
     eq_boundary = Jv * cp - j
     # 1 eq:
@@ -473,7 +481,7 @@ def sd_spiral_wound_mesh_module(process_parameters, pm):
         init.extend(cm_init)
         init.extend(cp_init)
 
-        args = [F0_bin,c0_bin,A_bin,l,T,n,P,dp,k_mass_list]
+        args = [F0_bin,c0_bin,A_bin,l,T,n,P,dp,k_mass_list,pm.get('nu_list'),pm.get('sd_variant','simplified')]
 
         node_data['c0'] = c0_bin
         node_data['F0'] = F0_bin

@@ -1,0 +1,10 @@
+membrane,family,mwco,contact_angle,zeta_potential,contact_angle_missing,zeta_potential_missing
+DM150,DM,150,59.0,0.0,0,1
+DM300,DM,300,59.0,-37.5,0,0
+DM500,DM,500,59.0,-31.0,0,0
+GMT-oNF-2,GMT-oNF,300,87.0,-8.0,0,0
+NF270,NF,150,16.0,-13.75,0,0
+NF90,NF,200,53.91428571,-13.6,0,0
+PBI,PBI,200,34.0,-15.0,0,0
+PMS600,PM,600,-1.0,0.0,1,1
+SS336,SS,500,82.0,0.0,0,1

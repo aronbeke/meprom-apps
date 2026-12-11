@@ -1,0 +1,29 @@
+{
+  "model_label": "mcmpnn_v103",
+  "training_data": "data/rejection_model/nf10k_processed.csv",
+  "n_folds": 5,
+  "seed": 42,
+  "stratification_bins": 10,
+  "weight_parameters": {
+    "base": 0.8,
+    "R_cutoff": 0.2,
+    "max_w": 1.2
+  },
+  "model_parameters": {
+    "dropout": 0.1,
+    "n_mp_layers": [
+      5,
+      3
+    ],
+    "n_ffn_layers": 1,
+    "hidden_dim_mp": [
+      1024,
+      256
+    ],
+    "hidden_dim_ffn": 512,
+    "epochs": 500,
+    "activation": "leakyrelu",
+    "message_passing": "bond",
+    "aggregation": "mean"
+  }
+}

@@ -1,0 +1,1 @@
+{"best_model_path": "rejection_model/checkpoints/mcmpnn_v103_fold2-epoch=449-val_loss_weighted=0.34.ckpt", "val_rmse_scaled": 0.340241938829422, "val_mae_scaled": 0.20907790958881378, "val_r2": 0.8753954172134399, "val_rmse": 0.12678487598896027, "val_mae": 0.07790902256965637, "test_rmse": 0.15282063931847956, "test_mae": 0.08585322631325298, "test_r2": 0.828460911759698}

@@ -11,6 +11,7 @@ def load_problem(fold,
                  stage_type: str = 'spiral_wound',
                  transport_model: str = 'sd',
                  relax: bool = True, # Problem relaxation. If True -> NLP, if False -> MINLP
+                 sd_variant: str = 'simplified', # 'simplified': J = L(Cm-Cp), 'classical': J = L(Cm - Cp exp(-nu dp/RT)) (sd only)
                  ):
     
     # Rej1_ensemble = [0.9292255,	0.9095626,	0.93633246,	0.87419045,	0.89755696] # list of rejections for solute 1
@@ -85,6 +86,8 @@ def load_problem(fold,
 
     pm['Li_list'] = [Li1, Li2]
     pm['Rej_list'] = [Rej1, Rej2]
+    pm['nu_list'] = solute_molar_volumes
+    pm['sd_variant'] = sd_variant
 
     if stage_type == 'spiral_wound':
         pm['nn'] = 10 # no. of nodes per element

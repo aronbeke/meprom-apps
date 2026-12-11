@@ -190,8 +190,10 @@ def NFSystem_model(constraints, objective, pm):
 
     # STAGE CUT RULE
 
+    # max. stage cut (permeate / feed flow of a stage); default 0.85. Elements are in series, so every element cut
+    # is <= the stage cut.
     def stage_cut_rule(model,st):
-        return model.stages[st].Fp <= 0.85 * model.stages[st].F0
+        return model.stages[st].Fp <= pm.get('stage_cut_max', 0.85) * model.stages[st].F0
     model.stage_cut_constraint = Constraint(pm['stages'],rule=stage_cut_rule)
 
     # PRESSURE BALANCE

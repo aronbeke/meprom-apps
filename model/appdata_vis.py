@@ -1,15 +1,12 @@
 import pandas as pd
 import numpy as np
-import matplotlib.pyplot as plt
-import seaborn as sns
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.model_selection import train_test_split, cross_val_score
 import math
-from matplotlib.patches import Patch
-import seaborn as sns
 import model.energetics
+from model.feasibility import feasibility_class
 
 
 def class_for_energy(x1,x2,y,length,C=1.0):
@@ -55,7 +52,59 @@ def class_for_energy(x1,x2,y,length,C=1.0):
 ##################
 
 
+def _read_tea_records(source):
+    '''
+    TEA results of one statistics entry: a csv path, a list of csv paths (concatenated, e.g. all solvents of a
+    pair) or a DataFrame. Records with invalid inputs (tea_status != 'ok') are left out.
+    '''
+    if isinstance(source, pd.DataFrame):
+        df = source
+    elif isinstance(source, (list, tuple)):
+        df = pd.concat([pd.read_csv(p, low_memory=False) for p in source], ignore_index=True)
+    else:
+        df = pd.read_csv(source, low_memory=False)
+    if 'tea_status' in df:
+        df = df[df['tea_status'] == 'ok'].reset_index(drop=True)
+    return df
+
+
+_CONFIGURATIONS = {'cnf_cnf': ('nanofiltration-nanofiltration', 'nanofiltration'),
+                   'cnf_eva': ('nanofiltration-evaporation', 'nanofiltration'),
+                   'cnf_coupled': ('nanofiltration-coupled', 'nanofiltration'),
+                   'cnf_non': ('nanofiltration-none', 'nanofiltration'),
+                   'ext_cnf': ('extraction-nanofiltration', 'extraction'),
+                   'ext_eva': ('extraction-evaporation', 'extraction'),
+                   'ext_coupled': ('extraction-coupled', 'extraction'),
+                   'ext_non': ('extraction-none', 'extraction')}
+
+
+def _all_record_statistics(df):
+    '''
+    Statistics of ALL valid records with the previous convention (energy reduction: infeasible extraction with a
+    feasible route = 100 %, no feasible route = 0 %; counts of every technology category incl. inseparable).
+    '''
+    e = df['energy_reduction'].astype(float).clip(lower=0)
+    e = e.where(~(e.isna() & np.isposinf(df['ext_evap_energy'].astype(float))), 1.0)
+    out = {'avg_e_win': e.mean()}
+    for key, (config, ternary) in _CONFIGURATIONS.items():
+        out[key] = int(((df['best_configuration'] == config) & (df['best_ternary'] == ternary)).sum())
+    out['inseparable'] = int((df['best_ternary'] == 'none').sum())
+    for col, key in [('recovery_increase', 'avg_recovery_increase'), ('highest_recovery', 'avg_highest_recovery'),
+                     ('recovery_for_best', 'avg_recovery_for_best')]:
+        if col in df:
+            out[key] = df[col].mean()
+    for c in ('EUR', 'USA', 'IND', 'CHN'):
+        for k in ('gwp', 'cost'):
+            if f'{c}_{k}_reduction' in df:
+                out[f'mean_{c}_{k}_reduction'] = df[f'{c}_{k}_reduction'].mean()
+    return out
+
+
 def ternary_statistics(csv_list, id_list, output_path):
+    '''
+    Statistics per entry of csv_list (a csv path, a list of csv paths or a DataFrame, see _read_tea_records;
+    valid records only), labelled by id_list, written to output_path.
+    '''
     no_combos = len(csv_list)
 
     E_WINS = np.zeros(no_combos)
@@ -71,7 +120,11 @@ def ternary_statistics(csv_list, id_list, output_path):
     EXT_EVA = np.zeros(no_combos)
     EXT_OPT = np.zeros(no_combos)
     EXT_NON = np.zeros(no_combos)
-    IMP = np.zeros(no_combos)
+    IMP = np.zeros(no_combos)   # infeasible (neither NF nor extraction)
+    N_BOTH = np.zeros(no_combos)
+    N_ONLY_NF = np.zeros(no_combos)
+    N_ONLY_EXT = np.zeros(no_combos)
+    ALL = {}   # previous convention (all valid records), kept as '<column>_all' (not plotted)
     WEIGHT = np.zeros(no_combos)
     BIAS = np.zeros(no_combos)
     AVG_REC_CNF_OPT = np.zeros(no_combos)
@@ -114,9 +167,16 @@ def ternary_statistics(csv_list, id_list, output_path):
     # y_rows = []
 
     for idx in range(no_combos):
-        csv_path = csv_list[idx]
+        file_df = _read_tea_records(csv_list[idx])
 
-        file_df = pd.read_csv(csv_path)
+        # Feasibility classes over all valid records; everything below (technology counts, reductions,
+        # recoveries, decision boundary) only over the records where NF and extraction are both feasible
+        feas = feasibility_class(file_df)
+        N_BOTH[idx], N_ONLY_NF[idx] = (feas == 'both').sum(), (feas == 'only_nf').sum()
+        N_ONLY_EXT[idx], n_infeasible = (feas == 'only_ext').sum(), (feas == 'infeasible').sum()
+        for key, value in _all_record_statistics(file_df).items():
+            ALL.setdefault(key, np.full(no_combos, np.nan))[idx] = value
+        file_df = file_df[(feas == 'both').to_numpy()].reset_index(drop=True)
 
         # Determine extractor
         file_df['logPhi1'] = np.log10(file_df['solute_extractor_solubility_1']/file_df['solute_solubility_1'])
@@ -130,9 +190,9 @@ def ternary_statistics(csv_list, id_list, output_path):
         ext_eva = len(file_df[(file_df['best_configuration']=='extraction-evaporation') & (file_df['best_ternary']=='extraction')])
         ext_mix = len(file_df[(file_df['best_configuration']=='extraction-coupled') & (file_df['best_ternary']=='extraction')])
         ext_non = len(file_df[(file_df['best_configuration']=='extraction-none') & (file_df['best_ternary']=='extraction')])
-        inseparable = len(file_df[(file_df['best_ternary']=='none')])
+        infeasible = n_infeasible
 
-        result_tuple = (cnf_cnf,cnf_eva,cnf_mix,cnf_non,ext_cnf,ext_eva,ext_mix,ext_non,inseparable)
+        result_tuple = (cnf_cnf,cnf_eva,cnf_mix,cnf_non,ext_cnf,ext_eva,ext_mix,ext_non,infeasible)
 
         # Set filtered dataframe, calculate delta logPhi and log rej.sel.
         filtered_df = file_df[(file_df['solute_rejection_1']<1) & (file_df['solute_rejection_2']<1)]
@@ -360,7 +420,13 @@ def ternary_statistics(csv_list, id_list, output_path):
     stat_df['ext_eva'] = EXT_EVA
     stat_df['ext_non'] = EXT_NON
     stat_df['ext_coupled'] = EXT_OPT
-    stat_df['inseparable'] = IMP
+    # technology counts above: records where both technologies are feasible; feasibility-class counts:
+    for key, values in ALL.items():
+        stat_df[f'{key}_all'] = values
+    stat_df['both_feasible'] = N_BOTH
+    stat_df['only_nf_feasible'] = N_ONLY_NF
+    stat_df['only_ext_feasible'] = N_ONLY_EXT
+    stat_df['infeasible'] = IMP
     stat_df['0%_decision_boundary_weight'] = WEIGHT
     stat_df['0%_decision_boundary_bias'] = BIAS
     stat_df['avg_recovery_coupled_tertiary_cnf_cases'] = AVG_REC_CNF_OPT

@@ -1,0 +1,28 @@
+# Python / notebooks
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Unpacked copies of the xz-compressed files (git keeps only the .csv.xz; unpack: python unpack_data.py)
+# and the TEA input files extracted from the TEA results (python unpack_data.py tea-inputs)
+data/appdata/tea_samples/
+data/appdata/matching_catalyst/uspto_p_catalyst_samples.csv
+data/appdata/matching_catalyst/uspto_p_catalyst_samples_complete.csv
+data/appdata/solute_solvent_combinations/coconut_solute_solvent_combinations.csv
+results_appdata/tea/*.csv
+*.csv.part
+
+# Inputs / outputs of the rejection and solubility predictions (not part of this repository)
+data/appdata/rejection/
+data/appdata/solubility/
+
+# Resume files of interrupted runs, regenerated figures
+results_appdata/sustainability/partial/
+results_appdata/tea_opti/*.partial.csv
+results_appdata/pareto/*.partial.jsonl
+results_appdata/plotted_*.csv
+figures_appdata*/
+
+# Rejection-model training runs (rejection_model_train.py; the published run is in results_appdata/training/)
+results_appdata/rejection_model_runs/
+lightning_logs/

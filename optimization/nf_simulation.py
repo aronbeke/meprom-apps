@@ -135,9 +135,15 @@ class NFSystem:
 
         self.stages = [Stage(i, self.p_feed, pm) for i in range(self.n_stages)]
 
-    def simulate(self, epsilon=1.0):
+    def simulate(self, epsilon=1.0, max_iter=100, warm_start=None):
+        '''
+        warm_start (optional): dict(Lambda_mx, Pi_mx [recycle flows], cr, cp [per stage]) to start the recycle
+        iteration from a known stream table (e.g. an optimizer solution) instead of empty recycles.
+        self.nan_events counts the element solutions replaced by 0 (failed transport solves).
+        '''
         ns = self.ns
         F_dil_feed = self.pm['F_dil_feed']
+        self.nan_events = 0
 
         self.F_dil_list = [self.dNorm_vector[i] * F_dil_feed for i in range(self.n_stages)]
         F_feed_split = [self.fNorm_vector[i] * self.F_feed for i in range(self.n_stages)]
@@ -146,6 +152,12 @@ class NFSystem:
 
         self.Lambda_mx = np.zeros_like(self.LambdaNorm_mx)
         self.Pi_mx = np.zeros_like(self.PiNorm_mx)
+        if warm_start is not None:
+            self.Lambda_mx = np.array(warm_start['Lambda_mx'], dtype=float)
+            self.Pi_mx = np.array(warm_start['Pi_mx'], dtype=float)
+            for i in range(self.n_stages):
+                self.stages[i].simulation['cr'] = list(warm_start['cr'][i])
+                self.stages[i].simulation['cp'] = list(warm_start['cp'][i])
 
         while True:
             print('Starting iteration',counter)
@@ -178,13 +190,17 @@ class NFSystem:
 
                 if np.isnan(self.stages[i].simulation['Fr']):
                     self.stages[i].simulation['Fr'] = 0.0
+                    self.nan_events += 1
                 if np.isnan(self.stages[i].simulation['Fp']):
                     self.stages[i].simulation['Fp'] = 0.0
+                    self.nan_events += 1
                 for solute in range(ns):
                     if np.isnan(self.stages[i].simulation['cr'][solute]):
                         self.stages[i].simulation['cr'][solute] = 0.0
+                        self.nan_events += 1
                     if np.isnan(self.stages[i].simulation['cp'][solute]):
                         self.stages[i].simulation['cp'][solute] = 0.0
+                        self.nan_events += 1
 
             for i in range(self.n_stages):
                 for j in range(self.n_stages):
@@ -206,7 +222,7 @@ class NFSystem:
                 print('Superstructure converged after {} iterations'.format(counter))
                 break
 
-            if counter >= 100:
+            if counter >= max_iter:
                 print('Superstructure did NOT converge after {} iterations'.format(counter))
                 raise ValueError("Superstructure did not converge")
 
@@ -254,9 +270,10 @@ class NFSystem:
         for i in range(self.n_stages):
             for j in range(self.n_stages):
                 if self.Lambda_mx[i, j] > 0:
-                    Psi_Lambda[i, j] = (1 / self.pm['pump_eff']) * self.stages[i].simulation['Fr'] * self.Lambda_mx[i, j] * (self.stages[j].simulation['p0'] - self.stages[i].simulation['pr'])
+                    # Lambda_mx / Pi_mx hold the recycle flows (Fr * LambdaNorm, Fp * PiNorm), not fractions
+                    Psi_Lambda[i, j] = (1 / self.pm['pump_eff']) * self.Lambda_mx[i, j] * (self.stages[j].simulation['p0'] - self.stages[i].simulation['pr'])
                 if self.Pi_mx[i, j] > 0:
-                    Psi_Pi[i, j] = (1 / self.pm['pump_eff']) * self.stages[i].simulation['Fp'] * self.Pi_mx[i, j] * (self.stages[j].simulation['p0'] - self.stages[i].simulation['pp'])
+                    Psi_Pi[i, j] = (1 / self.pm['pump_eff']) * self.Pi_mx[i, j] * (self.stages[j].simulation['p0'] - self.stages[i].simulation['pp'])
 
         total_power = (
             (1 / self.pm['pump_eff']) * self.F_feed * p_pump

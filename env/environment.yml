@@ -1,0 +1,25 @@
+# Conda environment for the full appdata pipeline (sampling -> TEA -> sustainability -> optimization -> figures).
+#   conda env create -f env/environment.yml
+#   conda activate meprom-apps
+# Tested on Linux (x86_64). Versions are pinned to the minor release used to produce the published results.
+name: meprom-apps
+channels:
+  - conda-forge
+dependencies:
+  - python=3.13
+  - numpy=2.3
+  - pandas=2.3
+  - scipy=1.16
+  - matplotlib-base=3.10      # no GUI backend needed (figures are written to files)
+  - seaborn=0.13
+  - plotly=5.24
+  - python-kaleido=0.2.1      # static export of the plotly figures (fig.write_image)
+  - scikit-learn=1.7
+  - rdkit=2025.09
+  - pyomo=6.9
+  - ipopt=3.14                # NLP solver for the optimization screening and the Pareto fronts
+  - tqdm
+  - ipykernel                 # optional: appdata_figures.ipynb
+  - pip
+  - pip:
+      - rdchiral==1.1.0       # only scripts_appdata/appdata_process_retro_uspto.py

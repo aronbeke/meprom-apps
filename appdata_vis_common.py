@@ -1,6 +1,6 @@
 '''
 Shared helpers for the appdata figure scripts (appdata_figures.py runner; figure modules
-appdata_figures_main / _si / _extra / _pareto / _similarity.py) and the figure registry.
+appdata_figures_main / _si / _extra / _pareto / _training.py) and the figure registry.
 
 Uncertainty convention
 ----------------------

@@ -176,7 +176,7 @@ def capex_parameters(suffix):
 def optimization_parameters():
     rows = [
         ('Solvent / scenario', 'Acetonitrile, 10 -> 100 (target SF 10)', 'Acetonitrile, 10 -> 100 (target SF 10)'),
-        ('Records', '8 dataset pairs x 50 solute pairs x 5 parameter samples', 'API-P / API-R pair 1953 '
+        ('Records', '8 dataset pairs x 50 solute pairs x 5 parameter samples', 'API-P / API-R: '
          '(ospemifene / 2-(4-bromophenoxy)ethanol), PBI, 5 parameter samples'),
         ('Selection of solute pairs', 'ternary NF feasible in >= 1 of 5 samples, random', 'case study'),
         ('Stages', 'TEA stages + 1 (max. 10); full superstructure <= 3 stages, recycle cascade above', '4, full superstructure'),

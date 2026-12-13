@@ -368,7 +368,7 @@ def pareto():
     if not os.path.exists(f'{PARETO}_exotic_design.json'):
         print('\nPareto case study: results not found, skipped')
         return
-    header('10. Pareto case study (API-P / API-R pair 1953, ospemifene / 2-(4-bromophenoxy)ethanol, PBI, Acetonitrile)')
+    header('10. Pareto case study (API-P / API-R: ospemifene / 2-(4-bromophenoxy)ethanol, PBI, Acetonitrile)')
     tin = pd.read_csv(f'{PARETO}_tea_inputs.csv')
     rcols = ['solute_rejection_1', 'solute_rejection_2']
     print('sampled rejections (product, impurity):', tin[rcols].round(3).values.tolist())

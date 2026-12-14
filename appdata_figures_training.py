@@ -129,6 +129,7 @@ def si_d_holdout():
     model = json.load(open(EM.OUT_PATH))
     bins = sorted(df['bin'].unique())
     blabel = {0: 'R$_{pred}$ ≤ 0.90', 1: '0.90 < R$_{pred}$ ≤ 0.95', 2: 'R$_{pred}$ > 0.95'}
+    bshort = {0: '≤ 0.90', 1: '0.90–0.95', 2: '> 0.95'}
     bcolor = {0: OI['blue'], 1: OI['orange'], 2: OI['bluish_green']}
 
     fig, axes = plt.subplots(1, 4, figsize=(18 / 2.54, 4.8 / 2.54), gridspec_kw={'width_ratios': [1, 1.25, 0.8, 1]})
@@ -154,12 +155,13 @@ def si_d_holdout():
     for b in bins:
         e = df.loc[df['bin'] == b, 'error']
         dens, _ = np.histogram(e, bins=edges, density=True)
-        ax.stairs(dens, edges, color=bcolor[b], lw=0.8, label=f'{blabel[b]} (n = {len(e)})')
+        ax.stairs(dens, edges, color=bcolor[b], lw=0.8, label=f'{bshort[b]} ({len(e)})')
         ax.plot(x, stats.norm.pdf(x, 0, model['sigma_mae'][b]), color=bcolor[b], lw=0.6, ls='--')
-    ax.set_yscale('log'); ax.set_ylim(1e-2, 3e3); ax.set_xlim(-0.5, 0.5)   # headroom for the legend
+    ax.plot([], [], color='0.4', lw=0.6, ls='--', label='Normal, σ = MAE·√(π/2)')
+    ax.set_yscale('log'); ax.set_ylim(1e-2, 1e6); ax.set_xlim(-0.5, 0.5)   # headroom for the legend
     ax.set_xlabel('Measured − predicted rejection (–)'); ax.set_ylabel('Probability density (–)')
-    ax.legend(loc='upper left', frameon=False, fontsize=4.5, handlelength=1.2, borderaxespad=0.2)
-    ax.text(0.97, 0.97, 'dashed: normal,\nσ = MAE·√(π/2)', transform=ax.transAxes, ha='right', va='top', fontsize=4.5)
+    ax.legend(loc='upper left', frameon=False, fontsize=4.5, handlelength=1.2, borderaxespad=0.2, ncol=1,
+              columnspacing=0.8, title='R$_{pred}$ (n)', title_fontsize=4.5, alignment='left')
 
     # (c) sigma per bin
     ax = axes[2]

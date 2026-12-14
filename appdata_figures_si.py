@@ -1898,8 +1898,9 @@ def si_m():
            linewidth=0.4, error_kw=ERR, label='Mean energy reduction')
     ax.set_xticks(x, labels=['No exchange\nenergy', 'Evaporative\nexchange', 'NF\nexchange'])
     ax.set_ylabel('% (mean over solvent switches)')
-    ax.set_ylim(0, 1.3 * summary['improved'].max())
-    ax.legend(fontsize=5, frameon=False, ncol=3, loc='upper center')
+    ax.set_ylim(0, 1.45 * summary['improved'].max())
+    ax.legend(fontsize=5, frameon=False, ncol=2, loc='upper center', handlelength=1.5, columnspacing=1.2,
+              borderaxespad=0.3)
     plt.tight_layout()
     V.savefig(fig, V.si_path('i', 'exchange_summary'))
     plt.close(fig)
